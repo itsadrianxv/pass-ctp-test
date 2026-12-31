@@ -12,3 +12,14 @@ __pycache__
 .vscode/
 .codex/
 .impeccable.md
+
+# Proprietary SFIT CTP / broker compliance binaries (BYO only, never commit)
+*.dll
+*.so
+*.lib
+*.exe
+*.pyc
+lib/WinDataCollect.dll
+lib/程序化证据收集工具/
+lib/vnpy_ctp/
+lib/vnpy_ctptest/

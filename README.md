@@ -1,5 +1,19 @@
 <div align="center">
-<h1> pass-ctp-test —— 速通CTP穿透测试</h1>
+<h1>pass-ctp-test</h1>
+<p>Automated CTP penetration-test runner for Chinese futures brokers, built on VeighNa (vn.py) with a Flask web console and JSON-over-TCP worker RPC.</p>
+</div>
+
+## Overview (English)
+
+`pass-ctp-test` automates the mandatory CTP penetration-test checklist required by Chinese futures brokers before granting programmatic API access: connectivity, open/close/cancel flows, disconnect monitoring, order/cancel rate tracking, risk thresholds, order validation, emergency stops, and audit logging.
+
+- **Architecture.** Flask + Socket.IO web console talking over JSON-over-TCP RPC to an isolated worker process (`MainEngine -> CtptestGateway + TestApp/TestEngine`).
+- **Dependencies (BYO proprietary binaries).** This repository does not bundle proprietary SFIT CTP shared libraries or headers, `WinDataCollect.dll`, or broker-supplied compliance executables (such as `Argus.exe`). Install upstream `vnpy`, `vnpy_ctptest`, and `vnpy_ctp` via `pip install -r requirements.txt`, and obtain `WinDataCollect.dll` and any broker evidence-collection tool directly from your futures broker.
+
+---
+
+<div align="center">
+<h2>速通 CTP 穿透测试</h2>
 </div>
 
 <div align="center">
@@ -40,7 +54,7 @@
 │
 ├── docs/                     # 文档
 │
-├── lib/                      # 修改版第三方库（vnpy / vnpy_ctp / vnpy_ctptest）
+├── lib/                      # 本地依赖目录（vnpy_ctp / vnpy_ctptest 默认通过 pip 安装；合规二进制需自行从期货公司获取）
 │
 └── src/
     ├── __init__.py
@@ -93,6 +107,13 @@ cd pass-ctp-test
 pip install -r requirements.txt
 ```
 
+### 2.1.1. 第三方依赖与合规工具说明（BYO）
+
+本仓库**不包含**任何上期技术（SFIT）闭源 CTP 动态库/头文件、看穿式采集库 `WinDataCollect.dll` 或期货公司分发的第三方合规工具（如 `Argus.exe`）：
+
+- **CTP 网关依赖**：通过 `pip install -r requirements.txt` 安装官方上游 `vnpy`、`vnpy_ctptest` 与 `vnpy_ctp` 包。
+- **`WinDataCollect.dll` 与程序化证据收集工具**：请联系开户期货公司获取对应版本的测试包，按期货公司指引放置于本地运行目录（相关 `.dll`/`.exe` 已加入 `.gitignore`，请勿提交至仓库）。
+
 ### 2.2. 配置参数
 
 1.  复制环境配置文件模板：
@@ -123,8 +144,8 @@ python src/app/web/main.py
 | 项目 | 内容 |
 | :--- | :--- |
 | **测试目标** | 检查期货程序化交易系统与交易信息系统的连通性是否正常 |
-| **通过要求** | 期货程序化交易系统能够通过宏源期货交易信息系统（柜台）认证，并完成账号登录 |
-| **测试过程** | 测试点2.1.1：验证登录测试账号通过宏源期货交易信息系统（柜台）认证、完成账号登录 |
+| **通过要求** | 期货程序化交易系统能够通过期货公司交易信息系统（柜台）认证，并完成账号登录 |
+| **测试过程** | 测试点2.1.1：验证登录测试账号通过期货公司交易信息系统（柜台）认证、完成账号登录 |
 | **判定** | |
 | **改善建议** | N/A |
 
@@ -146,7 +167,7 @@ python src/app/web/main.py
 | :--- | :--- |
 | **测试目标** | 检查期货程序化交易系统是否具备系统连接状态监测功能 |
 | **通过要求** | 期货程序化交易系统具备监测系统连接状态的功能 |
-| **测试过程** | 2.2.1.1：验证与宏源期货交易信息系统（柜台）连接成功时，能正常显示连接成功<br>2.2.1.2：验证与宏源期货交易信息系统（柜台）连接断开，能正常显示连接断开<br>2.2.1.3：验证与宏源期货交易信息系统（柜台）连接断开，能正常显示重连成功 |
+| **测试过程** | 2.2.1.1：验证与期货公司交易信息系统（柜台）连接成功时，能正常显示连接成功<br>2.2.1.2：验证与期货公司交易信息系统（柜台）连接断开，能正常显示连接断开<br>2.2.1.3：验证与期货公司交易信息系统（柜台）连接断开，能正常显示重连成功 |
 | **判定** | |
 | **改善建议** | N/A |
 
@@ -248,7 +269,7 @@ python src/app/web/main.py
 
 使用程序化证据收集工具进行电子化证据收集。
 
-1. **解压与启动**：将收到的压缩包解压至测试环境任意位置，运行文件夹内的 `Argus.exe`。
+1. **获取并启动**：从期货公司获取官方程序化证据收集工具压缩包（本仓库不提供二进制文件），解压至测试环境任意位置后运行文件夹内的 `Argus.exe`。
 
    ![Argus 启动界面](docs/images/argus1.png)
 

@@ -1,7 +1,7 @@
 @echo off
 set "ROOT=%~dp0"
 cd /d "%ROOT%"
-set "PYTHONPATH=%ROOT%lib\vnpy;%ROOT%lib\vnpy_ctp;%ROOT%lib\vnpy_ctptest;%ROOT%"
+set "PYTHONPATH=%ROOT%lib\vnpy;%ROOT%"
 echo Starting CTP Penetration Test Web Console...
 
 REM Start Web server in background
